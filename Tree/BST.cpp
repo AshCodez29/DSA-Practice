@@ -1,96 +1,87 @@
 #include <iostream>
 using namespace std;
 
-struct Node
-{
+struct Node {
     int data;
-    Node *left;
-    Node *right;
+    Node* left;
+    Node* right;
+    Node(int val) : data(val), left(nullptr), right(nullptr) {}
 };
-Node *root = NULL;
 
-Node *search(int value)
-{
-    if (root == NULL)
-        return;
-    Node *temp = root;
-    while (temp != NULL && temp->data != value)
-    {
-        if (value < temp->data)
-        {
-            temp = temp->left;
-        }
-        if (value > temp->data)
-        {
-            temp = temp->right;
-        }
+// 1. Recursive BST Insertion
+Node* insertRec(Node* root, int val) {
+    if (root == nullptr) {
+        return new Node(val);
     }
-    return temp;
+    if (val < root->data) {
+        root->left = insertRec(root->left, val);
+    } else if (val > root->data) {
+        root->right = insertRec(root->right, val);
+    }
+    // Ignores duplicate values; change to >= if duplicates should go right
+    return root;
 }
-void Insert(int value)
-{
-    Node *node = new Node();
-    node->data = value;
-    node->left = node->right = NULL;
-    if (root == NULL)
-    {
-        root = node;
-        return;
-    }
-    Node *temp = root;
-    while (temp != NULL && temp->data != value)
-    {
-        if (value < temp->data)
-        {
-            if (temp->left == nullptr)
-            {
-                temp->left = node;
-                return;
+
+// 2. Iterative BST Insertion (no recursion call stack)
+Node* insertIter(Node* root, int val) {
+    Node* newNode = new Node(val);
+    if (root == nullptr) return newNode;
+
+    Node* curr = root;
+    while (true) {
+        if (val < curr->data) {
+            if (curr->left == nullptr) {
+                curr->left = newNode;
+                break;
             }
-            temp = temp->left;
-        }
-        if (value > temp->data)
-        {
-            if (temp->right == nullptr)
-            {
-                temp->right = node;
-                return;
+            curr = curr->left;
+        } else if (val > curr->data) {
+            if (curr->right == nullptr) {
+                curr->right = newNode;
+                break;
             }
-            temp = temp->right;
+            curr = curr->right;
+        } else {
+            // Duplicate value: free unused node and stop
+            delete newNode;
+            break;
         }
     }
-    Node* findMin(Node* node){
-        while(node!=NULL && node->left!=NULL){
-            node=node->left;
-        }
-        return node;
+    return root;
+}
+
+// 3. Insert all elements from an array
+Node* insertAll(Node* root, const int arr[], int n) {
+    for (int i = 0; i < n; i++) {
+        root = insertRec(root, arr[i]); // Or swap in insertIter(root, arr[i])
     }
-    Node *deleteNode(Node * node, int value)
-    {
-        if (node == NULL)
-            return NULL;
-        if (value < node->data)
-            node->left = deleteNode(node->left, value);
-        else if (value > node->data)
-            node->right = deleteNode(node->right, value);
-        else
-        {
-            if (node->left == NULL)
-            {
-                Node *next = node->right;
-                delete node;
-                return next;
-            }
-            if (node->right == NULL)
-            {
-                Node *next = node->left;
-                delete node;
-                return next;
-            }
-            Node *next = findMin(node->right);
-            node->data = next->data;
-            node->right = deleteNode(node->right, next->data);
-        }
-        return node;
-    }
+    return root;
+}
+
+// Inorder traversal (Left -> Root -> Right) prints BST in sorted order
+void inorder(Node* root) {
+    if (root == nullptr) return;
+    inorder(root->left);
+    cout << root->data << " ";
+    inorder(root->right);
+}
+
+int main() {
+    Node* root = nullptr;
+
+    // Insert one by one
+    root = insertRec(root, 50);
+    root = insertIter(root, 30);
+    root = insertIter(root, 70);
+
+    // Insert all remaining elements from an array
+    int moreKeys[] = {20, 40, 60, 80};
+    int n = sizeof(moreKeys) / sizeof(moreKeys[0]);
+    root = insertAll(root, moreKeys, n);
+
+    cout << "Inorder (sorted): ";
+    inorder(root);
+    cout << "\n";
+
+    return 0;
 }
