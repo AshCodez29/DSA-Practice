@@ -22,7 +22,7 @@ void inorder(Node* newNode){
 
 void preorder(Node* newNode){
     if(newNode==NULL) return;
-    cout<<root->data<<" ";
+    cout<<newNode->data<<" ";
     preorder(newNode->left);
     preorder(newNode->right);
 }
@@ -31,4 +31,25 @@ void postorder(Node* newNode){
     postorder(newNode->left);
     postorder(newNode->right);
     cout<<newNode->data<<" ";
+}
+int main() {
+    root = Create_node(10);
+    root->left = Create_node(20);
+    root->right = Create_node(30);
+    root->left->left = Create_node(40);
+    root->left->right = Create_node(50);
+
+    cout << "Inorder:   ";
+    inorder(root);
+    cout << "\n";
+
+    cout << "Preorder:  ";
+    preorder(root);
+    cout << "\n";
+
+    cout << "Postorder: ";
+    postorder(root);
+    cout << "\n";
+
+    return 0;
 }
